@@ -1,27 +1,56 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
+﻿using System.Windows;
+using RitualServices.Services;
 
 namespace RitualServices.Views
 {
-    /// <summary>
-    /// Логика взаимодействия для ChangePasswordWindow.xaml
-    /// </summary>
     public partial class ChangePasswordWindow : Window
     {
         public ChangePasswordWindow()
         {
             InitializeComponent();
+        }
+
+        private void Save_Click(object sender, RoutedEventArgs e)
+        {
+            var user = SessionService.CurrentUser;
+            if (user == null) { Close(); return; }
+
+            if (!PasswordHasher.Verify(OldBox.Password, user.PasswordHash, user.Salt))
+            {
+                MessageBox.Show("Current password is incorrect.");
+                return;
+            }
+            if (NewBox.Password.Length < 6)
+            {
+                MessageBox.Show("Password must be at least 6 characters.");
+                return;
+            }
+            if (NewBox.Password != ConfirmBox.Password)
+            {
+                MessageBox.Show("Passwords do not match.");
+                return;
+            }
+
+            string hash, salt;
+            PasswordHasher.CreateHash(NewBox.Password, out hash, out salt);
+
+            var entity = Core.Context.Users.Find(user.Id);
+            if (entity == null) return;
+            entity.PasswordHash = hash;
+            entity.Salt = salt;
+            Core.Context.SaveChanges();
+
+            // Обновим и объект в сессии
+            user.PasswordHash = hash;
+            user.Salt = salt;
+
+            MessageBox.Show("Password changed successfully.");
+            Close();
+        }
+
+        private void Cancel_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
         }
     }
 }
