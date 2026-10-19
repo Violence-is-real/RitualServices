@@ -7,10 +7,6 @@ using RitualServices;
 
 namespace RitualServices
 {
-    internal class SessionService
-    {
-        public static Users CurrentUser { get; set; }
-    }
     public partial class MainWindow : Window
     {
         private readonly RitualServices.Services.CaptchaGenerator _captcha = new RitualServices.Services.CaptchaGenerator();

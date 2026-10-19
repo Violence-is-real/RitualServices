@@ -67,7 +67,7 @@ namespace RitualServices.Views
             });
             Core.Context.SaveChanges();
 
-            MessageBox.Show("Registration successful!");
+            MessageBox.Show("Registration successful!");    
             Close();
         }
 
