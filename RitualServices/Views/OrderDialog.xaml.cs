@@ -1,27 +1,82 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace RitualServices.Views
 {
-    /// <summary>
-    /// Логика взаимодействия для OrderDialog.xaml
-    /// </summary>
     public partial class OrderDialog : Window
     {
-        public OrderDialog()
+        public Orders Result { get; private set; }
+
+        public OrderDialog(List<Clients> clients, List<Users> users,
+                           List<Service> services, Orders existing = null)
         {
             InitializeComponent();
+            Result = new Orders();
+
+            ClientCombo.ItemsSource = clients;
+            UserCombo.ItemsSource = users;
+            ServiceList.ItemsSource = services;
+
+            if (clients.Count > 0) ClientCombo.SelectedIndex = 0;
+            if (users.Count > 0) UserCombo.SelectedIndex = 0;
+
+            if (existing != null)
+            {
+                ClientCombo.SelectedItem = clients.FirstOrDefault(c => c.Id == existing.ClientId);
+                UserCombo.SelectedItem = users.FirstOrDefault(u => u.Id == existing.UserId);
+
+                foreach (ComboBoxItem item in StatusCombo.Items)
+                {
+                    if ((string)item.Content == existing.Status)
+                    {
+                        StatusCombo.SelectedItem = item;
+                        break;
+                    }
+                }
+
+                Result.Id = existing.Id;
+            }
+        }
+
+        private void Ok_Click(object sender, RoutedEventArgs e)
+        {
+            var client = ClientCombo.SelectedItem as Clients;
+            if (client == null) { MessageBox.Show("Select client."); return; }
+
+            var user = UserCombo.SelectedItem as Users;
+            if (user == null) { MessageBox.Show("Select manager."); return; }
+
+            var statusItem = StatusCombo.SelectedItem as ComboBoxItem;
+            var status = statusItem != null
+                ? statusItem.Content.ToString()
+                : "New";
+
+            Result.ClientId = client.Id;
+            Result.UserId = user.Id;
+            Result.Status = status;
+
+            // Считаем итог по выбранным услугам
+            decimal total = 0m;
+            foreach (var s in ServiceList.SelectedItems.OfType<Service>())
+            {
+                total += s.Price;
+                Result.OrderDetails.Add(new OrderDetails
+                {
+                    ServiceId = s.Id,
+                    Quantity = 1,
+                    Price = s.Price
+                });
+            }
+            Result.TotalAmount = total;
+
+            DialogResult = true;
+        }
+
+        private void Cancel_Click(object sender, RoutedEventArgs e)
+        {
+            DialogResult = false;
         }
     }
 }

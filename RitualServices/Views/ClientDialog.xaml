@@ -1,12 +1,36 @@
 ﻿<Window x:Class="RitualServices.Views.ClientDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:RitualServices.Views"
-        mc:Ignorable="d"
-        Title="ClientDialog" Height="450" Width="800">
-    <Grid>
-        
+        Title="Client" Height="420" Width="420"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Full Name:"/>
+        <TextBox   Grid.Row="1" x:Name="FullNameBox"/>
+
+        <TextBlock Grid.Row="2" Text="Phone:"/>
+        <TextBox   Grid.Row="3" x:Name="PhoneBox"/>
+
+        <TextBlock Grid.Row="4" Text="Email:"/>
+        <TextBox   Grid.Row="5" x:Name="EmailBox"/>
+
+        <TextBlock Grid.Row="6" Text="Address:"/>
+        <TextBox   Grid.Row="7" x:Name="AddressBox"/>
+
+        <StackPanel Grid.Row="8" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,15,0,0">
+            <Button Content="OK"     Click="Ok_Click"/>
+            <Button Content="Cancel" Click="Cancel_Click"/>
+        </StackPanel>
     </Grid>
 </Window>
