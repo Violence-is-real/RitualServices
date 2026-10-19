@@ -131,10 +131,11 @@
     <Compile Include="Services.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
-    <Compile Include="Services\CaptchaGenerator.cs" />
-    <Compile Include="Services\PasswordHasher.cs" />
-    <Compile Include="Services\ExportService.cs" />
-    <Compile Include="Services\ThemeService.cs" />
+    <Compile Include="Models\CaptchaGenerator.cs" />
+    <Compile Include="Models\PasswordHasher.cs" />
+    <Compile Include="Models\ExportService.cs" />
+    <Compile Include="Models\SessionService.cs" />
+    <Compile Include="Models\ThemeService.cs" />
     <Compile Include="sysdiagrams.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>

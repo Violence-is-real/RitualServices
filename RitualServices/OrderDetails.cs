@@ -21,6 +21,6 @@ namespace RitualServices
         public decimal Price { get; set; }
     
         public virtual Orders Orders { get; set; }
-        public virtual Services Services { get; set; }
+        public virtual Service Services { get; set; }
     }
 }

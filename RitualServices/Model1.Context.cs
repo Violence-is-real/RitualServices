@@ -31,7 +31,7 @@ namespace RitualServices
         public DbSet<Orders> Orders { get; set; }
         public DbSet<Payments> Payments { get; set; }
         public DbSet<Roles> Roles { get; set; }
-        public DbSet<Services> Services { get; set; }
+        public DbSet<Service> Services { get; set; }
         public DbSet<sysdiagrams> sysdiagrams { get; set; }
         public DbSet<Users> Users { get; set; }
     }
