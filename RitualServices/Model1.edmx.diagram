@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="3915fa1373874d5db136b87c40da74fd" Name="Diagram1">
+        <EntityTypeShape EntityType="RitualServicesDBModel.Categories" Width="1.5" PointX="3" PointY="11.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="RitualServicesDBModel.Clients" Width="1.5" PointX="3" PointY="7.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="RitualServicesDBModel.OrderDetails" Width="1.5" PointX="7.5" PointY="2.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="RitualServicesDBModel.Orders" Width="1.5" PointX="5.25" PointY="2.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="RitualServicesDBModel.Payments" Width="1.5" PointX="7.5" PointY="5.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="RitualServicesDBModel.Roles" Width="1.5" PointX="0.75" PointY="2.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="RitualServicesDBModel.Services" Width="1.5" PointX="5.25" PointY="11.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="RitualServicesDBModel.sysdiagrams" Width="1.5" PointX="5.75" PointY="8.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="RitualServicesDBModel.Users" Width="1.5" PointX="3" PointY="2.25" IsExpanded="true" />
+        <AssociationConnector Association="RitualServicesDBModel.FK_Services_Categories" ManuallyRouted="false" />
+        <AssociationConnector Association="RitualServicesDBModel.FK_Orders_Clients" ManuallyRouted="false" />
+        <AssociationConnector Association="RitualServicesDBModel.FK_OrderDetails_Orders" ManuallyRouted="false" />
+        <AssociationConnector Association="RitualServicesDBModel.FK_OrderDetails_Services" ManuallyRouted="false" />
+        <AssociationConnector Association="RitualServicesDBModel.FK_Orders_Users" ManuallyRouted="false" />
+        <AssociationConnector Association="RitualServicesDBModel.FK_Payments_Orders" ManuallyRouted="false" />
+        <AssociationConnector Association="RitualServicesDBModel.FK_Users_Roles" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>
