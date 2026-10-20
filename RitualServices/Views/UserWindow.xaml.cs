@@ -90,7 +90,7 @@ namespace RitualServices.Views
 
         private void Logout_Click(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show("Are you sure you want to log out?", "Confirmation",
+            if (MessageBox.Show("Вы точно хотите выйти?", "Confirmation",
                     MessageBoxButton.YesNo) == MessageBoxResult.Yes)
             {
                 SessionService.Logout();

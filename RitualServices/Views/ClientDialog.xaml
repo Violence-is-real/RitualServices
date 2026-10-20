@@ -1,7 +1,7 @@
 ﻿<Window x:Class="RitualServices.Views.ClientDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Client" Height="420" Width="420"
+        Title="Клиент" Height="420" Width="420"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
     <Grid Margin="20">
         <Grid.RowDefinitions>
@@ -16,21 +16,21 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" Text="Full Name:"/>
+        <TextBlock Grid.Row="0" Text="Имя:"/>
         <TextBox   Grid.Row="1" x:Name="FullNameBox"/>
 
-        <TextBlock Grid.Row="2" Text="Phone:"/>
+        <TextBlock Grid.Row="2" Text="Телефон:"/>
         <TextBox   Grid.Row="3" x:Name="PhoneBox"/>
 
-        <TextBlock Grid.Row="4" Text="Email:"/>
+        <TextBlock Grid.Row="4" Text="Почта:"/>
         <TextBox   Grid.Row="5" x:Name="EmailBox"/>
 
-        <TextBlock Grid.Row="6" Text="Address:"/>
+        <TextBlock Grid.Row="6" Text="Адрес:"/>
         <TextBox   Grid.Row="7" x:Name="AddressBox"/>
 
         <StackPanel Grid.Row="8" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,15,0,0">
-            <Button Content="OK"     Click="Ok_Click"/>
-            <Button Content="Cancel" Click="Cancel_Click"/>
+            <Button Content="Oк" Click="Ok_Click"/>
+            <Button Content="Отмена" Click="Cancel_Click"/>
         </StackPanel>
     </Grid>
 </Window>

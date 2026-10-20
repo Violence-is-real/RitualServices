@@ -34,15 +34,15 @@ namespace RitualServices.Views
         private void Ok_Click(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrWhiteSpace(NameBox.Text))
-            { MessageBox.Show("Name required."); return; }
+            { MessageBox.Show("Введите имя."); return; }
 
             decimal price;
             if (!decimal.TryParse(PriceBox.Text, out price) || price < 0)
-            { MessageBox.Show("Invalid price."); return; }
+            { MessageBox.Show("Неправильно введеная цена."); return; }
 
             var cat = CategoryCombo.SelectedItem as Categories;
             if (cat == null)
-            { MessageBox.Show("Select category."); return; }
+            { MessageBox.Show("Выберите категорию."); return; }
 
             Result.Name = NameBox.Text.Trim();
             Result.Description = DescBox.Text.Trim();

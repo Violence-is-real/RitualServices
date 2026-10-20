@@ -19,17 +19,17 @@ namespace RitualServices.Views
 
             if (!PasswordHasher.Verify(OldBox.Password, user.PasswordHash, user.Salt))
             {
-                MessageBox.Show("Current password is incorrect.");
+                MessageBox.Show("Старый пароль введен неверно.");
                 return;
             }
             if (NewBox.Password.Length < 6)
             {
-                MessageBox.Show("Password must be at least 6 characters.");
+                MessageBox.Show("Пароль должен содержать 6 символов.");
                 return;
             }
             if (NewBox.Password != ConfirmBox.Password)
             {
-                MessageBox.Show("Passwords do not match.");
+                MessageBox.Show("Пароли не совпадают.");
                 return;
             }
 
@@ -46,7 +46,7 @@ namespace RitualServices.Views
             user.PasswordHash = hash;
             user.Salt = salt;
 
-            MessageBox.Show("Password changed successfully.");
+            MessageBox.Show("Пароль поменян успешно.");
             Close();
         }
 

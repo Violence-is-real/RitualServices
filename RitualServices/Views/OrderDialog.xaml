@@ -1,7 +1,7 @@
 ﻿<Window x:Class="RitualServices.Views.OrderDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Order" Height="500" Width="500"
+        Title="Заказ" Height="500" Width="500"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
     <Grid Margin="20">
         <Grid.RowDefinitions>
@@ -17,27 +17,27 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" Text="Client:"/>
+        <TextBlock Grid.Row="0" Text="Клиент:"/>
         <ComboBox  Grid.Row="1" x:Name="ClientCombo" DisplayMemberPath="FullName"/>
 
-        <TextBlock Grid.Row="2" Text="Manager:"/>
+        <TextBlock Grid.Row="2" Text="Менеджер:"/>
         <ComboBox  Grid.Row="3" x:Name="UserCombo" DisplayMemberPath="FullName"/>
 
-        <TextBlock Grid.Row="4" Text="Status:"/>
+        <TextBlock Grid.Row="4" Text="Статус заказа:"/>
         <ComboBox  Grid.Row="5" x:Name="StatusCombo">
-            <ComboBoxItem Content="New" IsSelected="True"/>
-            <ComboBoxItem Content="In Progress"/>
-            <ComboBoxItem Content="Completed"/>
-            <ComboBoxItem Content="Cancelled"/>
+            <ComboBoxItem Content="Новый" IsSelected="True"/>
+            <ComboBoxItem Content="В процессе"/>
+            <ComboBoxItem Content="Закончен"/>
+            <ComboBoxItem Content="Отменен"/>
         </ComboBox>
 
-        <TextBlock Grid.Row="6" Text="Services:"/>
+        <TextBlock Grid.Row="6" Text="Услуги:"/>
         <ListBox   Grid.Row="7" x:Name="ServiceList" DisplayMemberPath="Name"
                    SelectionMode="Multiple" Height="150"/>
 
         <StackPanel Grid.Row="8" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,15,0,0">
-            <Button Content="OK"     Click="Ok_Click"/>
-            <Button Content="Cancel" Click="Cancel_Click"/>
+            <Button Content="Oк" Click="Ok_Click"/>
+            <Button Content="Отмена" Click="Cancel_Click"/>
         </StackPanel>
     </Grid>
 </Window>

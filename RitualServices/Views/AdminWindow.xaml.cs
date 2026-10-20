@@ -1,10 +1,10 @@
-﻿using DocumentFormat.OpenXml.Drawing.Charts;
-using Microsoft.Win32;
+﻿using Microsoft.Win32;
 using RitualServices.Models;
 using System;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using ChartThickness = DocumentFormat.OpenXml.Drawing.Charts.Thickness;
 
 namespace RitualServices.Views
 {
@@ -58,7 +58,7 @@ namespace RitualServices.Views
 
         private void Delete_Click(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show("Are you sure you want to delete this record?", "Confirmation",
+            if (MessageBox.Show("Вы точно хотите удалить эту запись?", "Confirmation",
                     MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
 
             switch (Tabs.SelectedIndex)
@@ -86,7 +86,6 @@ namespace RitualServices.Views
             Reload();
         }
 
-        // ---------------- SERVICE ----------------
         private void AddService()
         {
             var cats = Core.Context.Categories.AsNoTracking().ToList();
@@ -102,7 +101,6 @@ namespace RitualServices.Views
             });
             Core.Context.SaveChanges();
         }
-
         private void EditService(Services s)
         {
             var cats = Core.Context.Categories.AsNoTracking().ToList();
@@ -117,8 +115,6 @@ namespace RitualServices.Views
             entity.CategoryId = dialog.Result.CategoryId;
             Core.Context.SaveChanges();
         }
-
-        // ---------------- CLIENT ----------------
         private void AddClient()
         {
             var dialog = new ClientDialog();
@@ -147,8 +143,6 @@ namespace RitualServices.Views
             entity.Address = dialog.Result.Address;
             Core.Context.SaveChanges();
         }
-
-        // ---------------- ORDER ----------------
         private void AddOrder()
         {
             var clients = Core.Context.Clients.AsNoTracking().ToList();
@@ -227,11 +221,11 @@ namespace RitualServices.Views
                 else if (kind == "docx") ExportService.ExportOrdersToDocx(orders, dlg.FileName);
                 else ExportService.ExportOrdersToPdf(orders, dlg.FileName);
 
-                MessageBox.Show("Export completed.");
+                MessageBox.Show("Экспорт завершен.");
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Export error: " + ex.Message);
+                MessageBox.Show("Ошибка экспорта: " + ex.Message);
             }
         }
 
@@ -240,55 +234,74 @@ namespace RitualServices.Views
         {
             StatsPanel.Children.Clear();
 
-            var totalOrders = Core.Context.Orders.Count();
-            var totalRevenue = Core.Context.Orders.Any()
-                ? Core.Context.Orders.Sum(o => o.TotalAmount)
-                : 0m;
+            // Проверяем, есть ли вообще заказы
+            var hasOrders = Core.Context.Orders.Any();
+            var totalOrders = hasOrders ? Core.Context.Orders.Count() : 0;
+            var totalRevenue = hasOrders ? Core.Context.Orders.Sum(o => o.TotalAmount) : 0m;
 
             var byStatus = Core.Context.Orders
+                .AsNoTracking()
                 .GroupBy(o => o.Status)
                 .Select(g => new { Key = g.Key, Count = g.Count() })
                 .ToList();
 
+            // Исправлено навигационное свойство в зависимости от вашей модели ( Service / Services, Category / Categories )
+            // Убедитесь, что здесь используется правильное имя связи из вашего класса OrderDetails
             var byCategory = Core.Context.OrderDetails
-                .Include("Services.Categories")
-                .GroupBy(d => d.Services.Categories.Name) // Исправлено с Services на Service
+                .AsNoTracking()
+                .Include("Services.Categories") // Проверьте: Service вместо Services и Category вместо Categories
+                .GroupBy(d => d.Services != null && d.Services.Categories != null ? d.Services.Categories.Name : "Без категории")
                 .Select(g => new { Name = g.Key, Total = g.Sum(x => x.Price * x.Quantity) })
                 .ToList();
 
             StatsPanel.Children.Add(new TextBlock
             {
-                Text = "Total orders: " + totalOrders,
+                Text = "Итоговые заказы: " + totalOrders,
                 FontSize = 16,
-                Margin = new System.Windows.Thickness(0, 4, 0, 4)
-            });
-            StatsPanel.Children.Add(new TextBlock
-            {
-                Text = "Total revenue: " + totalRevenue.ToString("F2"),
-                FontSize = 16,
-                Margin = new System.Windows.Thickness(0, 4, 0, 12)
+                Margin = new Thickness(0, 4, 0, 4)
             });
 
             StatsPanel.Children.Add(new TextBlock
             {
-                Text = "Orders by status:",
-                FontWeight = FontWeights.Bold,
-                Margin = new System.Windows.Thickness(0, 8, 0, 4)
+                Text = "Общая выручка: " + totalRevenue.ToString("F2"),
+                FontSize = 16,
+                Margin = new Thickness(0, 4, 0, 12)
             });
-            foreach (var s in byStatus)
-                StatsPanel.Children.Add(new TextBlock { Text = s.Key + ": " + s.Count });
 
             StatsPanel.Children.Add(new TextBlock
             {
-                Text = "Revenue by category:",
+                Text = "Заказы по статусу:",
                 FontWeight = FontWeights.Bold,
-                Margin = new System.Windows.Thickness(0, 12, 0, 4)
+                Margin = new Thickness(0, 8, 0, 4)
             });
-            foreach (var c in byCategory)
-                StatsPanel.Children.Add(new TextBlock { Text = c.Name + ": " + c.Total.ToString("F2") });
+
+            if (byStatus.Any())
+            {
+                foreach (var s in byStatus)
+                    StatsPanel.Children.Add(new TextBlock { Text = $"• {s.Key ?? "Не указан"}: {s.Count}" });
+            }
+            else
+            {
+                StatsPanel.Children.Add(new TextBlock { Text = "Нет данных по статусам" });
+            }
+
+            StatsPanel.Children.Add(new TextBlock
+            {
+                Text = "Выручка по заказам:",
+                FontWeight = FontWeights.Bold,
+                Margin = new Thickness(0, 12, 0, 4)
+            });
+
+            if (byCategory.Any())
+            {
+                foreach (var c in byCategory)
+                    StatsPanel.Children.Add(new TextBlock { Text = $"• {c.Name}: {c.Total.ToString("F2")}" });
+            }
+            else
+            {
+                StatsPanel.Children.Add(new TextBlock { Text = "Нет данных по категориям" });
+            }
         }
-
-        // ---------------- SERVICE (UI) ----------------
         private void ChangePassword_Click(object sender, RoutedEventArgs e)
         {
             new ChangePasswordWindow().ShowDialog();
@@ -302,7 +315,7 @@ namespace RitualServices.Views
 
         private void Logout_Click(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show("Are you sure you want to log out?", "Confirmation",
+            if (MessageBox.Show("Вы точно хотите выйти?", "Confirmation",
                     MessageBoxButton.YesNo) == MessageBoxResult.Yes)
             {
                 SessionService.Logout();

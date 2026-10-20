@@ -28,29 +28,29 @@ namespace RitualServices.Views
             if (string.IsNullOrWhiteSpace(fullName) || string.IsNullOrWhiteSpace(login) ||
                 string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(phone))
             {
-                MessageBox.Show("All fields are required."); return;
+                MessageBox.Show("Заполните все поля."); return;
             }
             if (!Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
             {
-                MessageBox.Show("Invalid email format."); return;
+                MessageBox.Show("Почта введена неправильно."); return;
             }
             if (!Regex.IsMatch(phone, @"^[\d\+\-\(\) ]{5,20}$"))
             {
-                MessageBox.Show("Invalid phone format."); return;
+                MessageBox.Show("Телефон введен неправильно."); return;
             }
             if (pwd.Length < 6)
             {
-                MessageBox.Show("Password must be at least 6 characters."); return;
+                MessageBox.Show("Пароль должен содержать минимум 6 символов."); return;
             }
             if (pwd != pwd2)
             {
-                MessageBox.Show("Passwords do not match."); return;
+                MessageBox.Show("Пароли не совпадают."); return;
             }
 
             // --- Уникальность логина ---
             if (Core.Context.Users.Any(u => u.Login == login))
             {
-                MessageBox.Show("Login already exists."); return;
+                MessageBox.Show("Логин уже существует."); return;
             }
 
             // --- Хэширование и сохранение ---
@@ -69,7 +69,7 @@ namespace RitualServices.Views
             });
             Core.Context.SaveChanges();
 
-            MessageBox.Show("Registration successful!");    
+            MessageBox.Show("Регистрация завершена!");    
             Close();
         }
 

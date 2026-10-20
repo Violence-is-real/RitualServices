@@ -1,7 +1,7 @@
 ﻿<Window x:Class="RitualServices.Views.AdminWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Admin Panel — Ritual Services" Height="700" Width="1200"
+        Title="Панель администратора" Height="700" Width="1200"
         WindowStartupLocation="CenterScreen">
     <Grid Margin="12">
         <Grid.RowDefinitions>
@@ -20,46 +20,43 @@
         </DockPanel>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,12">
-            <Button Content="Добавить"         Click="Add_Click"/>
-            <Button Content="Редактировать"        Click="Edit_Click"/>
-            <Button Content="Удалить"      Click="Delete_Click"/>
+            <Button Content="Добавить" Click="Add_Click"/>
+            <Button Content="Редактировать" Click="Edit_Click"/>
+            <Button Content="Удалить" Click="Delete_Click"/>
             <Button Content="Экспорт XLSX" Click="ExportXlsx_Click"/>
             <Button Content="Экспорт DOCX" Click="ExportDocx_Click"/>
             <Button Content="Экспорт PDF"  Click="ExportPdf_Click"/>
-            <Button Content="Загрузка статистики"  Click="Stats_Click"/>
+            <Button Content="Загрузка статистики" Click="Stats_Click"/>
         </StackPanel>
 
         <TabControl Grid.Row="2" x:Name="Tabs">
             <TabItem Header="Услуги">
                 <DataGrid x:Name="ServicesGrid">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="ID"       Binding="{Binding Id}"              Width="50"/>
-                        <DataGridTextColumn Header="Услуга"  Binding="{Binding Name}"            Width="*"/>
-                        <DataGridTextColumn Header="Категория" Binding="{Binding Categories.Name}"   Width="180"/>
-                        <DataGridTextColumn Header="Цена"    Binding="{Binding Price}"           Width="100"/>
+                        <DataGridTextColumn Header="Услуга" Binding="{Binding Name}" Width="*"/>
+                        <DataGridTextColumn Header="Категория" Binding="{Binding Categories.Name}" Width="180"/>
+                        <DataGridTextColumn Header="Цена" Binding="{Binding Price}" Width="100"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>
             <TabItem Header="Clients">
                 <DataGrid x:Name="ClientsGrid">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="ID"        Binding="{Binding Id}"       Width="50"/>
                         <DataGridTextColumn Header="Имя" Binding="{Binding FullName}" Width="*"/>
-                        <DataGridTextColumn Header="Телефон"     Binding="{Binding Phone}"    Width="150"/>
-                        <DataGridTextColumn Header="Почта"     Binding="{Binding Email}"    Width="200"/>
-                        <DataGridTextColumn Header="Адрес"   Binding="{Binding Address}"  Width="*"/>
+                        <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="150"/>
+                        <DataGridTextColumn Header="Почта" Binding="{Binding Email}" Width="200"/>
+                        <DataGridTextColumn Header="Адрес" Binding="{Binding Address}"  Width="*"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>
             <TabItem Header="Заказы">
                 <DataGrid x:Name="OrdersGrid">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="ID"      Binding="{Binding Id}"                             Width="50"/>
-                        <DataGridTextColumn Header="Клиент"  Binding="{Binding Clients.FullName}"                Width="*"/>
-                        <DataGridTextColumn Header="Менеджер" Binding="{Binding Users.FullName}"                  Width="*"/>
-                        <DataGridTextColumn Header="Дата заказа"    Binding="{Binding OrderDate, StringFormat=\{0:yyyy-MM-dd\}}" Width="120"/>
-                        <DataGridTextColumn Header="Статус"  Binding="{Binding Status}"                         Width="120"/>
-                        <DataGridTextColumn Header="Итоговая цена"   Binding="{Binding TotalAmount, StringFormat={}{0:F2}}" Width="100"/>
+                        <DataGridTextColumn Header="Клиент"  Binding="{Binding Clients.FullName}" Width="*"/>
+                        <DataGridTextColumn Header="Менеджер" Binding="{Binding Users.FullName}" Width="*"/>
+                        <DataGridTextColumn Header="Дата заказа" Binding="{Binding OrderDate, StringFormat=\{0:yyyy-MM-dd\}}" Width="120"/>
+                        <DataGridTextColumn Header="Статус"  Binding="{Binding Status}" Width="120"/>
+                        <DataGridTextColumn Header="Итоговая цена" Binding="{Binding TotalAmount, StringFormat={}{0:F2}}" Width="100"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>

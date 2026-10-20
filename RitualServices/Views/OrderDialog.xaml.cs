@@ -45,15 +45,15 @@ namespace RitualServices.Views
         private void Ok_Click(object sender, RoutedEventArgs e)
         {
             var client = ClientCombo.SelectedItem as Clients;
-            if (client == null) { MessageBox.Show("Select client."); return; }
+            if (client == null) { MessageBox.Show("Выберите клиента."); return; }
 
             var user = UserCombo.SelectedItem as Users;
-            if (user == null) { MessageBox.Show("Select manager."); return; }
+            if (user == null) { MessageBox.Show("Выберите менеджера."); return; }
 
             var statusItem = StatusCombo.SelectedItem as ComboBoxItem;
             var status = statusItem != null
                 ? statusItem.Content.ToString()
-                : "New";
+                : "Новый";
 
             Result.ClientId = client.Id;
             Result.UserId = user.Id;
