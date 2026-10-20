@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace RitualServices.Services
+namespace RitualServices.Models
 {
     public class CaptchaGenerator
     {

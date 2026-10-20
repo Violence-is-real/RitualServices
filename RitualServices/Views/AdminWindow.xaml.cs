@@ -1,6 +1,6 @@
 ﻿using DocumentFormat.OpenXml.Drawing.Charts;
 using Microsoft.Win32;
-using RitualServices.Services;
+using RitualServices.Models;
 using System;
 using System.Linq;
 using System.Windows;
@@ -13,6 +13,8 @@ namespace RitualServices.Views
         public AdminWindow()
         {
             InitializeComponent();
+            this.SetResourceReference(Window.BackgroundProperty, "BackgroundBrush");
+            this.SetResourceReference(Window.ForegroundProperty, "TextBrush");
             Loaded += (s, e) => Reload();
         }
 
@@ -20,14 +22,14 @@ namespace RitualServices.Views
         private void Reload()
         {
             ServicesGrid.ItemsSource = Core.Context.Services
-                .AsNoTracking().Include("Category").ToList();
+                .AsNoTracking().Include("Categories").ToList();
 
             ClientsGrid.ItemsSource = Core.Context.Clients
                 .AsNoTracking().ToList();
 
             OrdersGrid.ItemsSource = Core.Context.Orders
                 .AsNoTracking()
-                .Include("Client").Include("User")
+                .Include("Clients").Include("Users")
                 .ToList();
         }
 
@@ -47,7 +49,7 @@ namespace RitualServices.Views
         {
             switch (Tabs.SelectedIndex)
             {
-                case 0 when ServicesGrid.SelectedItem is Service s: EditService(s); break;
+                case 0 when ServicesGrid.SelectedItem is Services s: EditService(s); break;
                 case 1 when ClientsGrid.SelectedItem is Clients c: EditClient(c); break;
                 case 2 when OrdersGrid.SelectedItem is Orders o: EditOrder(o); break;
             }
@@ -61,7 +63,7 @@ namespace RitualServices.Views
 
             switch (Tabs.SelectedIndex)
             {
-                case 0 when ServicesGrid.SelectedItem is Service s:
+                case 0 when ServicesGrid.SelectedItem is Services s:
                     {
                         var entity = Core.Context.Services.Find(s.Id);
                         if (entity != null) Core.Context.Services.Remove(entity);
@@ -91,7 +93,7 @@ namespace RitualServices.Views
             var dialog = new ServiceDialog(cats);
             if (dialog.ShowDialog() != true) return;
 
-            Core.Context.Services.Add(new Service
+            Core.Context.Services.Add(new Services
             {
                 Name = dialog.Result.Name,
                 Description = dialog.Result.Description,
@@ -101,7 +103,7 @@ namespace RitualServices.Views
             Core.Context.SaveChanges();
         }
 
-        private void EditService(Service s)
+        private void EditService(Services s)
         {
             var cats = Core.Context.Categories.AsNoTracking().ToList();
             var dialog = new ServiceDialog(cats, s);
@@ -207,7 +209,7 @@ namespace RitualServices.Views
         {
             var orders = Core.Context.Orders
                 .AsNoTracking()
-                .Include("Client").Include("User")
+                .Include("Clients").Include("Users")
                 .ToList();
 
             var dlg = new SaveFileDialog
@@ -249,8 +251,8 @@ namespace RitualServices.Views
                 .ToList();
 
             var byCategory = Core.Context.OrderDetails
-                .Include("Service.Category")
-                .GroupBy(d => d.Services.Categories.Name)
+                .Include("Services.Categories")
+                .GroupBy(d => d.Services.Categories.Name) // Исправлено с Services на Service
                 .Select(g => new { Name = g.Key, Total = g.Sum(x => x.Price * x.Quantity) })
                 .ToList();
 

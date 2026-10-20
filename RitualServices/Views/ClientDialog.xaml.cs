@@ -9,6 +9,8 @@ namespace RitualServices.Views
         public ClientDialog(Clients existing = null)
         {
             InitializeComponent();
+            this.SetResourceReference(Window.BackgroundProperty, "BackgroundBrush");
+            this.SetResourceReference(Window.ForegroundProperty, "TextBrush");
             Result = new Clients();
 
             if (existing != null)

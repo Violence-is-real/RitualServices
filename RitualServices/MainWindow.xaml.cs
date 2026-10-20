@@ -1,4 +1,4 @@
-﻿using RitualServices.Services;
+﻿using RitualServices.Models;
 using RitualServices.Views;
 using System.Linq;
 using System.Windows;
@@ -9,12 +9,14 @@ namespace RitualServices
 {
     public partial class MainWindow : Window
     {
-        private readonly RitualServices.Services.CaptchaGenerator _captcha = new RitualServices.Services.CaptchaGenerator();
+        private readonly RitualServices.Models.CaptchaGenerator _captcha = new RitualServices.Models.CaptchaGenerator();
         private int _failedAttempts;
 
         public MainWindow()
         {
             InitializeComponent();
+            this.SetResourceReference(Window.BackgroundProperty, "BackgroundBrush");
+            this.SetResourceReference(Window.ForegroundProperty, "TextBrush");
         }
 
         private void Login_Click(object sender, RoutedEventArgs e)
@@ -43,7 +45,7 @@ namespace RitualServices
                 .AsNoTracking()
                 .FirstOrDefault(u => u.Login == login);
 
-            if (user == null || !RitualServices.Services.PasswordHasher.Verify(pwd, user.PasswordHash, user.Salt))
+            if (user == null || !RitualServices.Models.PasswordHasher.Verify(pwd, user.PasswordHash, user.Salt))
             {
                 _failedAttempts++;
                 MessageBox.Show($"Invalid login or password. Attempts: {_failedAttempts}/3", "Error");

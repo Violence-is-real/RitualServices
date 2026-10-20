@@ -1,5 +1,5 @@
 ﻿using DocumentFormat.OpenXml.Spreadsheet;
-using RitualServices.Services;
+using RitualServices.Models;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -11,6 +11,8 @@ namespace RitualServices.Views
         public RegistrationWindow()
         {
             InitializeComponent();
+            this.SetResourceReference(Window.BackgroundProperty, "BackgroundBrush");
+            this.SetResourceReference(Window.ForegroundProperty, "TextBrush");
         }
 
         private void Register_Click(object sender, RoutedEventArgs e)

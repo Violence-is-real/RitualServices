@@ -1,5 +1,5 @@
 ﻿using System.Windows;
-using RitualServices.Services;
+using RitualServices.Models;
 
 namespace RitualServices.Views
 {
@@ -8,6 +8,8 @@ namespace RitualServices.Views
         public ChangePasswordWindow()
         {
             InitializeComponent();
+            this.SetResourceReference(Window.BackgroundProperty, "BackgroundBrush");
+            this.SetResourceReference(Window.ForegroundProperty, "TextBrush");
         }
 
         private void Save_Click(object sender, RoutedEventArgs e)

@@ -2,18 +2,20 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
-using RitualServices.Services;
+using RitualServices.Models;
 
 namespace RitualServices.Views
 {
     public partial class UserWindow : Window
     {
         // Локальный кеш всех услуг — фильтрация и сортировка идут в памяти.
-        private List<Service> _all = new List<Service>();
+        private List<Services> _all = new List<Services>();
 
         public UserWindow()
         {
             InitializeComponent();
+            this.SetResourceReference(Window.BackgroundProperty, "BackgroundBrush");
+            this.SetResourceReference(Window.ForegroundProperty, "TextBrush");
             Loaded += (s, e) => LoadData();
         }
 
@@ -21,7 +23,7 @@ namespace RitualServices.Views
         {
             _all = Core.Context.Services
                 .AsNoTracking()
-                .Include("Category")   // подгружаем категорию — иначе Name будет null
+                .Include("Categories")   // подгружаем категорию — иначе Name будет null
                 .ToList();
 
             // Заполняем выпадающий список категорий
@@ -43,7 +45,7 @@ namespace RitualServices.Views
         {
             if (_all == null) return;
 
-            IEnumerable<Service> result = _all;
+            IEnumerable<Services> result = _all;
 
             // --- Поиск ---
             var q = SearchBox != null ? SearchBox.Text.Trim() : null;
@@ -68,7 +70,11 @@ namespace RitualServices.Views
             else
                 result = result.OrderBy(s => s.Name);
 
-            ServicesGrid.ItemsSource = result.ToList();
+            // ✅ Безопасное присваивание (если таблица еще не загружена, ошибки не будет)
+            if (ServicesGrid != null)
+            {
+                ServicesGrid.ItemsSource = result.ToList();
+            }
         }
 
         private void ChangePassword_Click(object sender, RoutedEventArgs e)

@@ -10,9 +10,11 @@ namespace RitualServices.Views
         public Orders Result { get; private set; }
 
         public OrderDialog(List<Clients> clients, List<Users> users,
-                           List<Service> services, Orders existing = null)
+                           List<Services> services, Orders existing = null)
         {
             InitializeComponent();
+            this.SetResourceReference(Window.BackgroundProperty, "BackgroundBrush");
+            this.SetResourceReference(Window.ForegroundProperty, "TextBrush");
             Result = new Orders();
 
             ClientCombo.ItemsSource = clients;
@@ -59,7 +61,7 @@ namespace RitualServices.Views
 
             // Считаем итог по выбранным услугам
             decimal total = 0m;
-            foreach (var s in ServiceList.SelectedItems.OfType<Service>())
+            foreach (var s in ServiceList.SelectedItems.OfType<Services>())
             {
                 total += s.Price;
                 Result.OrderDetails.Add(new OrderDetails

@@ -8,16 +8,18 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace RitualServices.Services
+namespace RitualServices.Models
 {
     public static class ExportService
     {
-        // ---------------- XLSX ----------------
+        // ---------------- XLSX (с границами) ----------------
         public static void ExportOrdersToXlsx(IEnumerable<Orders> orders, string path)
         {
             using (var wb = new XLWorkbook())
             {
                 var ws = wb.Worksheets.Add("Orders");
+
+                // Заголовки
                 ws.Cell(1, 1).Value = "ID";
                 ws.Cell(1, 2).Value = "Client";
                 ws.Cell(1, 3).Value = "Manager";
@@ -31,17 +33,36 @@ namespace RitualServices.Services
                     ws.Cell(r, 1).Value = o.Id;
                     ws.Cell(r, 2).Value = o.Clients != null ? o.Clients.FullName : "";
                     ws.Cell(r, 3).Value = o.Users != null ? o.Users.FullName : "";
-                    ws.Cell(r, 4).Value = o.OrderDate.ToString("yyyy-MM-dd");
-                    ws.Cell(r, 5).Value = o.Status;
+                    ws.Cell(r, 4).Value = o.OrderDate.ToString("yyyy-MM-dd HH:mm");
+                    ws.Cell(r, 5).Value = o.Status ?? "";
                     ws.Cell(r, 6).Value = o.TotalAmount;
                     r++;
                 }
+
+                // Применяем границы и стили ко всей таблице с данными
+                int totalRows = r - 1;
+                if (totalRows >= 1)
+                {
+                    var tableRange = ws.Range(1, 1, totalRows, 6);
+
+                    // Тонкие рамки вокруг всех ячеек таблицы
+                    tableRange.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                    tableRange.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    tableRange.Style.Border.InsideBorderColor = XLColor.Gray;
+                    tableRange.Style.Border.OutsideBorderColor = XLColor.Black;
+
+                    // Выделяем шапку таблицы жирным и цветом
+                    var headerRange = ws.Range(1, 1, 1, 6);
+                    headerRange.Style.Font.Bold = true;
+                    headerRange.Style.Fill.BackgroundColor = XLColor.LightGray;
+                }
+
                 ws.Columns().AdjustToContents();
                 wb.SaveAs(path);
             }
         }
 
-        // ---------------- DOCX ----------------
+        // ---------------- DOCX (с границами) ----------------
         public static void ExportOrdersToDocx(IEnumerable<Orders> orders, string path)
         {
             using (var doc = WordprocessingDocument.Create(path,
@@ -51,15 +72,30 @@ namespace RitualServices.Services
                 main.Document = new Word.Document();
                 var body = main.Document.AppendChild(new Word.Body());
 
-                body.AppendChild(new Word.Paragraph(new Word.Run(new Word.Text("Ritual Services — Orders Report"))));
+                body.AppendChild(new Word.Paragraph(new Word.Run(new Word.Text("Отчет по заказам."))));
 
                 var table = new Word.Table();
 
+                // Установка видимых границ для таблицы Word
+                var tblProperties = new Word.TableProperties(
+                    new Word.TableBorders(
+                        new Word.TopBorder { Val = Word.BorderValues.Single, Size = 4, Space = 0, Color = "Auto" },
+                        new Word.BottomBorder { Val = Word.BorderValues.Single, Size = 4, Space = 0, Color = "Auto" },
+                        new Word.LeftBorder { Val = Word.BorderValues.Single, Size = 4, Space = 0, Color = "Auto" },
+                        new Word.RightBorder { Val = Word.BorderValues.Single, Size = 4, Space = 0, Color = "Auto" },
+                        new Word.InsideHorizontalBorder { Val = Word.BorderValues.Single, Size = 4, Space = 0, Color = "Auto" },
+                        new Word.InsideVerticalBorder { Val = Word.BorderValues.Single, Size = 4, Space = 0, Color = "Auto" }
+                    )
+                );
+                table.AppendChild(tblProperties);
+
+                // Шапка таблицы
                 var header = new Word.TableRow();
                 foreach (var h in new[] { "ID", "Client", "Manager", "Date", "Status", "Total" })
                     header.AppendChild(new Word.TableCell(new Word.Paragraph(new Word.Run(new Word.Text(h)))));
                 table.AppendChild(header);
 
+                // Строки данных
                 foreach (var o in orders)
                 {
                     var row = new Word.TableRow();
@@ -69,7 +105,7 @@ namespace RitualServices.Services
                         o.Clients != null ? o.Clients.FullName : "",
                         o.Users   != null ? o.Users.FullName   : "",
                         o.OrderDate.ToString("yyyy-MM-dd"),
-                        o.Status,
+                        o.Status ?? "",
                         o.TotalAmount.ToString("0.00")
                     };
                     foreach (var v in cells)
@@ -81,7 +117,7 @@ namespace RitualServices.Services
             }
         }
 
-        // ---------------- PDF ----------------
+        // ---------------- PDF (с границами) ----------------
         public static void ExportOrdersToPdf(IEnumerable<Orders> orders, string path)
         {
             QuestPDF.Settings.License = LicenseType.Community;
@@ -94,7 +130,7 @@ namespace RitualServices.Services
                     page.Size(PageSizes.A4);
                     page.Margin(30);
                     page.DefaultTextStyle(t => t.FontSize(11));
-                    page.Header().Text("Ritual Services — Orders Report").FontSize(18).Bold();
+                    page.Header().Text("Отчет по заказам.").FontSize(18).Bold();
 
                     page.Content().Table(table =>
                     {
@@ -111,17 +147,25 @@ namespace RitualServices.Services
                         table.Header(h =>
                         {
                             foreach (var t in new[] { "ID", "Client", "Manager", "Date", "Status", "Total" })
-                                h.Cell().Text(t).Bold();
+                            {
+                                h.Cell()
+                                 .Border(1)
+                                 .BorderColor(Colors.Grey.Medium)
+                                 .Background(Colors.Grey.Lighten3)
+                                 .Padding(4)
+                                 .Text(t)
+                                 .Bold();
+                            }
                         });
 
                         foreach (var o in list)
                         {
-                            table.Cell().Text(o.Id.ToString());
-                            table.Cell().Text(o.Clients != null ? o.Clients.FullName : "");
-                            table.Cell().Text(o.Users != null ? o.Users.FullName : "");
-                            table.Cell().Text(o.OrderDate.ToString("yyyy-MM-dd"));
-                            table.Cell().Text(o.Status);
-                            table.Cell().Text(o.TotalAmount.ToString("0.00"));
+                            table.Cell().Border(1).BorderColor(Colors.Grey.Lighten1).Padding(4).Text(o.Id.ToString());
+                            table.Cell().Border(1).BorderColor(Colors.Grey.Lighten1).Padding(4).Text(o.Clients != null ? o.Clients.FullName : "");
+                            table.Cell().Border(1).BorderColor(Colors.Grey.Lighten1).Padding(4).Text(o.Users != null ? o.Users.FullName : "");
+                            table.Cell().Border(1).BorderColor(Colors.Grey.Lighten1).Padding(4).Text(o.OrderDate.ToString("yyyy-MM-dd"));
+                            table.Cell().Border(1).BorderColor(Colors.Grey.Lighten1).Padding(4).Text(o.Status ?? "");
+                            table.Cell().Border(1).BorderColor(Colors.Grey.Lighten1).Padding(4).Text(o.TotalAmount.ToString("0.00"));
                         }
                     });
                 });

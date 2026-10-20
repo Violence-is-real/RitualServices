@@ -12,9 +12,9 @@ namespace RitualServices
     using System;
     using System.Collections.Generic;
     
-    public partial class Service
+    public partial class Services
     {
-        public Service()
+        public Services()
         {
             this.OrderDetails = new HashSet<OrderDetails>();
         }

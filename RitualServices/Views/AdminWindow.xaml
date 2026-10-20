@@ -11,32 +11,32 @@
         </Grid.RowDefinitions>
 
         <DockPanel Grid.Row="0" LastChildFill="False">
-            <TextBlock Text="Admin Panel" FontSize="22" FontWeight="Bold" DockPanel.Dock="Left"/>
+            <TextBlock Text="Панель администратора" FontSize="22" FontWeight="Bold" DockPanel.Dock="Left"/>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Content="Change Password" Click="ChangePassword_Click"/>
-                <Button Content="Toggle Theme"    Click="ToggleTheme_Click"/>
-                <Button Content="Logout"          Click="Logout_Click"/>
+                <Button Content="Поменять пароль" Click="ChangePassword_Click"/>
+                <Button Content="Смена темы" Click="ToggleTheme_Click"/>
+                <Button Content="Выход из учетной записи" Click="Logout_Click"/>
             </StackPanel>
         </DockPanel>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,12">
-            <Button Content="Add"         Click="Add_Click"/>
-            <Button Content="Edit"        Click="Edit_Click"/>
-            <Button Content="Delete"      Click="Delete_Click"/>
-            <Button Content="Export XLSX" Click="ExportXlsx_Click"/>
-            <Button Content="Export DOCX" Click="ExportDocx_Click"/>
-            <Button Content="Export PDF"  Click="ExportPdf_Click"/>
-            <Button Content="Statistics"  Click="Stats_Click"/>
+            <Button Content="Добавить"         Click="Add_Click"/>
+            <Button Content="Редактировать"        Click="Edit_Click"/>
+            <Button Content="Удалить"      Click="Delete_Click"/>
+            <Button Content="Экспорт XLSX" Click="ExportXlsx_Click"/>
+            <Button Content="Экспорт DOCX" Click="ExportDocx_Click"/>
+            <Button Content="Экспорт PDF"  Click="ExportPdf_Click"/>
+            <Button Content="Загрузка статистики"  Click="Stats_Click"/>
         </StackPanel>
 
         <TabControl Grid.Row="2" x:Name="Tabs">
-            <TabItem Header="Services">
+            <TabItem Header="Услуги">
                 <DataGrid x:Name="ServicesGrid">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="ID"       Binding="{Binding Id}"              Width="50"/>
-                        <DataGridTextColumn Header="Service"  Binding="{Binding Name}"            Width="*"/>
-                        <DataGridTextColumn Header="Category" Binding="{Binding Category.Name}"   Width="180"/>
-                        <DataGridTextColumn Header="Price"    Binding="{Binding Price}"           Width="100"/>
+                        <DataGridTextColumn Header="Услуга"  Binding="{Binding Name}"            Width="*"/>
+                        <DataGridTextColumn Header="Категория" Binding="{Binding Categories.Name}"   Width="180"/>
+                        <DataGridTextColumn Header="Цена"    Binding="{Binding Price}"           Width="100"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>
@@ -44,26 +44,26 @@
                 <DataGrid x:Name="ClientsGrid">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="ID"        Binding="{Binding Id}"       Width="50"/>
-                        <DataGridTextColumn Header="Full Name" Binding="{Binding FullName}" Width="*"/>
-                        <DataGridTextColumn Header="Phone"     Binding="{Binding Phone}"    Width="150"/>
-                        <DataGridTextColumn Header="Email"     Binding="{Binding Email}"    Width="200"/>
-                        <DataGridTextColumn Header="Address"   Binding="{Binding Address}"  Width="*"/>
+                        <DataGridTextColumn Header="Имя" Binding="{Binding FullName}" Width="*"/>
+                        <DataGridTextColumn Header="Телефон"     Binding="{Binding Phone}"    Width="150"/>
+                        <DataGridTextColumn Header="Почта"     Binding="{Binding Email}"    Width="200"/>
+                        <DataGridTextColumn Header="Адрес"   Binding="{Binding Address}"  Width="*"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>
-            <TabItem Header="Orders">
+            <TabItem Header="Заказы">
                 <DataGrid x:Name="OrdersGrid">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="ID"      Binding="{Binding Id}"                             Width="50"/>
-                        <DataGridTextColumn Header="Client"  Binding="{Binding Client.FullName}"                Width="*"/>
-                        <DataGridTextColumn Header="Manager" Binding="{Binding User.FullName}"                  Width="*"/>
-                        <DataGridTextColumn Header="Date"    Binding="{Binding OrderDate, StringFormat=\{0:yyyy-MM-dd\}}" Width="120"/>
-                        <DataGridTextColumn Header="Status"  Binding="{Binding Status}"                         Width="120"/>
-                        <DataGridTextColumn Header="Total"   Binding="{Binding TotalAmount, StringFormat={}{0:F2}}" Width="100"/>
+                        <DataGridTextColumn Header="Клиент"  Binding="{Binding Clients.FullName}"                Width="*"/>
+                        <DataGridTextColumn Header="Менеджер" Binding="{Binding Users.FullName}"                  Width="*"/>
+                        <DataGridTextColumn Header="Дата заказа"    Binding="{Binding OrderDate, StringFormat=\{0:yyyy-MM-dd\}}" Width="120"/>
+                        <DataGridTextColumn Header="Статус"  Binding="{Binding Status}"                         Width="120"/>
+                        <DataGridTextColumn Header="Итоговая цена"   Binding="{Binding TotalAmount, StringFormat={}{0:F2}}" Width="100"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </TabItem>
-            <TabItem Header="Statistics">
+            <TabItem Header="Статистика">
                 <ScrollViewer>
                     <StackPanel x:Name="StatsPanel" Margin="10"/>
                 </ScrollViewer>

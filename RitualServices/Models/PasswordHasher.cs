@@ -2,7 +2,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace RitualServices.Services
+namespace RitualServices.Models
 {
     public static class PasswordHasher
     {

@@ -6,12 +6,14 @@ namespace RitualServices.Views
 {
     public partial class ServiceDialog : Window
     {
-        public Service Result { get; private set; }
+        public Services Result { get; private set; }
 
-        public ServiceDialog(List<Categories> categories, Service existing = null)
+        public ServiceDialog(List<Categories> categories, Services existing = null)
         {
             InitializeComponent();
-            Result = new Service();
+            this.SetResourceReference(Window.BackgroundProperty, "BackgroundBrush");
+            this.SetResourceReference(Window.ForegroundProperty, "TextBrush");
+            Result = new Services();
             CategoryCombo.ItemsSource = categories;
 
             if (existing != null)

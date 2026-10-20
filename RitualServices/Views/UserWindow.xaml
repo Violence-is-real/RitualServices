@@ -28,9 +28,9 @@
 
             <TextBlock Text="Sort by:" VerticalAlignment="Center" Margin="12,0,0,0"/>
             <ComboBox x:Name="SortCombo" Width="180" SelectionChanged="Filter_Changed">
-                <ComboBoxItem Content="Name"/>
-                <ComboBoxItem Content="Price Asc" IsSelected="True"/>
-                <ComboBoxItem Content="Price Desc"/>
+                <ComboBoxItem Content="Name" Foreground="{DynamicResource TextBrush}"/>
+                <ComboBoxItem Content="Price Asc" IsSelected="True" Foreground="{DynamicResource TextBrush}"/>
+                <ComboBoxItem Content="Price Desc" Foreground="{DynamicResource TextBrush}"/>
             </ComboBox>
         </StackPanel>
 
@@ -38,7 +38,7 @@
             <DataGrid.Columns>
                 <DataGridTextColumn Header="ID"          Binding="{Binding Id}"        Width="50"/>
                 <DataGridTextColumn Header="Service"     Binding="{Binding Name}"      Width="*"/>
-                <DataGridTextColumn Header="Category"    Binding="{Binding Category.Name}" Width="180"/>
+                <DataGridTextColumn Header="Category"    Binding="{Binding Categories.Name}" Width="180"/>
                 <DataGridTextColumn Header="Description" Binding="{Binding Description}"   Width="2*"/>
                 <DataGridTextColumn Header="Price"       Binding="{Binding Price, StringFormat={}{0:F2}}" Width="100"/>
             </DataGrid.Columns>

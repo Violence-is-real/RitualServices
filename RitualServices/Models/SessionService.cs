@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace RitualServices.Services
+namespace RitualServices.Models
 {
     public static class SessionService
     {
