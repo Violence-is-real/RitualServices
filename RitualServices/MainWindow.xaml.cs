@@ -24,7 +24,7 @@ namespace RitualServices
             // 1) Если уже было 3 неудачи — проверяем капчу
             if (_failedAttempts >= 3 && !_captcha.Validate(CaptchaBox.Text))
             {
-                MessageBox.Show("Invalid captcha. Try again.", "Error",
+                MessageBox.Show("Капча введена неправильно. Попробуйте снова.", "Error",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
                 RefreshCaptcha();
                 return;
@@ -36,7 +36,7 @@ namespace RitualServices
             // 2) Простая валидация
             if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(pwd))
             {
-                MessageBox.Show("Login and password are required.", "Validation");
+                MessageBox.Show("Введите логин и пароль.", "Validation");
                 return;
             }
 
@@ -48,7 +48,7 @@ namespace RitualServices
             if (user == null || !RitualServices.Models.PasswordHasher.Verify(pwd, user.PasswordHash, user.Salt))
             {
                 _failedAttempts++;
-                MessageBox.Show($"Invalid login or password. Attempts: {_failedAttempts}/3", "Error");
+                MessageBox.Show($"Неправильеый логин или пароль. Попробуйте снова", "Error");
 
                 if (_failedAttempts >= 3)
                 {
@@ -60,7 +60,7 @@ namespace RitualServices
 
             // 4) Успех
             SessionService.CurrentUser = user;
-            MessageBox.Show($"Welcome, {user.FullName}!", "Success");
+            MessageBox.Show($"Здравствуйте, {user.FullName}!", "Success");
 
             // 5) Открываем окно по роли
             Window next = user.RoleId == 2 ? (Window)new AdminWindow() : new UserWindow();
@@ -81,7 +81,7 @@ namespace RitualServices
 
         private void Exit_Click(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show("Are you sure you want to exit?", "Confirmation",
+            if (MessageBox.Show("Вы хотите выйти?", "Confirmation",
                     MessageBoxButton.YesNo) == MessageBoxResult.Yes)
             {
                 Application.Current.Shutdown();
