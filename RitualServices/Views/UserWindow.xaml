@@ -1,49 +1,113 @@
 ﻿<Window x:Class="RitualServices.Views.UserWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Ритуальные услуги" Height="640" Width="1000"
+        Title="Панель пользователя" Height="680" Width="1050"
         WindowStartupLocation="CenterScreen">
     <Grid Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <!-- Вверхняя панель -->
-        <DockPanel Grid.Row="0" LastChildFill="False">
-            <!-- Титульный текст -->
-            <TextBlock Text="Панель пользователя" FontSize="22" FontWeight="Bold" DockPanel.Dock="Left"/>
-            <!-- Кнопки -->
+
+        <!-- Верхняя панель управления -->
+        <DockPanel Grid.Row="0" LastChildFill="False" Margin="0,0,0,10">
+            <TextBlock Text="Панель пользователя" FontSize="22" FontWeight="Bold" VerticalAlignment="Center" DockPanel.Dock="Left"/>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Button Content="Поменять пароль" Click="ChangePassword_Click"/>
-                <Button Content="Смена темы" Click="ToggleTheme_Click"/>
-                <Button Content="Выйти" Click="Logout_Click"/>
+                <Button Content="Поменять пароль" Click="ChangePassword_Click" Margin="5,0"/>
+                <Button Content="Смена темы" Click="ToggleTheme_Click" Margin="5,0"/>
+                <Button Content="Выйти" Click="Logout_Click" Margin="5,0"/>
             </StackPanel>
         </DockPanel>
-        <!-- Панель сортировки данных -->
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,12">
-            <TextBlock Text="Поиск:" VerticalAlignment="Center"/>
-            <TextBox x:Name="SearchBox" Width="220" TextChanged="Filter_Changed"/>
 
-            <TextBlock Text="Категория:" VerticalAlignment="Center" Margin="12,0,0,0"/>
-            <ComboBox x:Name="CategoryCombo" Width="180" SelectionChanged="Filter_Changed"/>
+        <!-- Вкладки для разделения просмотра пользователей и клиентов -->
+        <TabControl Grid.Row="1" x:Name="MainTabControl">
 
-            <TextBlock Text="Сортировать по:" VerticalAlignment="Center" Margin="12,0,0,0"/>
-            
-            <ComboBox x:Name="SortCombo" Width="180" SelectionChanged="Filter_Changed">
-                <ComboBoxItem Content="Имя" Foreground="{DynamicResource TextBrush}"/>
-                <ComboBoxItem Content="Цена (от выс.)" IsSelected="True" Foreground="{DynamicResource TextBrush}"/>
-                <ComboBoxItem Content="Цена (от нис.)" Foreground="{DynamicResource TextBrush}"/>
-            </ComboBox>
-        </StackPanel>
-        <!-- Таблица -->
-        <DataGrid Grid.Row="2" x:Name="ServicesGrid">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Услуга" Binding="{Binding Name}" Width="*"/>
-                <DataGridTextColumn Header="Категория" Binding="{Binding Categories.Name}" Width="180"/>
-                <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="2*"/>
-                <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:F2}}" Width="100"/>
-            </DataGrid.Columns>
-        </DataGrid>
+            <!-- Вкладка 1: Пользователи (с фильтрацией и карточками) -->
+            <TabItem Header="Пользователи системы">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <WrapPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,12">
+                        <TextBlock Text="Поиск по ФИО:" FontSize="12" VerticalAlignment="Center"/>
+                        <TextBox x:Name="fioFilterTextBox" Margin="7,7,0,7" MinWidth="150" VerticalContentAlignment="Center" TextChanged="fioFilterTextBox_TextChanged"/>
+
+                        <TextBlock Text="Сортировка:" Margin="15,0,0,0" FontSize="12" VerticalAlignment="Center"/>
+                        <ComboBox SelectionChanged="sortComboBox_SelectionChanged" Margin="7,0,0,0" x:Name="sortComboBox" SelectedIndex="0" VerticalContentAlignment="Center" VerticalAlignment="Center" Width="140">
+                            <ComboBoxItem Content="По возрастанию"/>
+                            <ComboBoxItem Content="По убыванию"/>
+                        </ComboBox>
+
+                        <CheckBox IsChecked="False" Checked="onlyAdminCheckBox_Checked" Unchecked="onlyAdminCheckBox_Unchecked" Content="Только администраторы" x:Name="onlyAdminCheckBox" VerticalContentAlignment="Center" Margin="15,0,10,0"/>
+
+                        <Button x:Name="clearFiltersButton" Content="Сбросить" VerticalAlignment="Center" Height="26" FontSize="11" Click="clearFiltersButton_Click"/>
+                    </WrapPanel>
+
+                    <ListView Name="ListUser" Grid.Row="1" HorizontalContentAlignment="Center" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListView.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
+                            </ItemsPanelTemplate>
+                        </ListView.ItemsPanel>
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#FFDDDDDD" BorderThickness="1" CornerRadius="5" Margin="8" Padding="8">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="140"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <TextBlock VerticalAlignment="Center" TextAlignment="Center" Width="180" Grid.Row="0" TextWrapping="Wrap" Text="{Binding FullName}" HorizontalAlignment="Center" FontSize="15" FontWeight="Bold" Margin="0,0,0,5"/>
+
+                                        <Image Width="120" Height="120" Grid.Row="1" Stretch="UniformToFill" HorizontalAlignment="Center">
+                                            <Image.Source>
+                                                <Binding Path="Photo">
+                                                    <Binding.TargetNullValue>
+                                                        <ImageSource>C:\Users\viole\source\repos\RitualServices\RitualServices\images\default.png</ImageSource>
+                                                    </Binding.TargetNullValue>
+                                                </Binding>
+                                            </Image.Source>
+                                        </Image>
+
+                                        <TextBlock VerticalAlignment="Center" TextAlignment="Center" Width="180" Grid.Row="2" HorizontalAlignment="Center" FontSize="13" Text="{Binding Roles.Name}" Margin="0,5,0,0" Foreground="Gray"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Grid>
+            </TabItem>
+
+            <!-- Вкладка 2: Список клиентов из таблицы Clients -->
+            <TabItem Header="Клиенты компании">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Панель поиска клиентов -->
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="Поиск клиента:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBox x:Name="ClientSearchBox" Width="250" TextChanged="ClientSearchBox_TextChanged" VerticalContentAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Таблица клиентов -->
+                    <DataGrid Grid.Row="1" x:Name="ClientsDataGrid" AutoGenerateColumns="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="ФИО клиента" Binding="{Binding FullName}" Width="250"/>
+                            <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="150"/>
+                            <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="200"/>
+                            <DataGridTextColumn Header="Адрес" Binding="{Binding Address}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+        </TabControl>
     </Grid>
 </Window>

@@ -1,21 +1,46 @@
 ﻿using Microsoft.Win32;
 using RitualServices.Models;
 using System;
+using System.Data.Entity;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using ChartThickness = DocumentFormat.OpenXml.Drawing.Charts.Thickness;
+using System.Windows.Forms.DataVisualization.Charting;
 
 namespace RitualServices.Views
 {
     public partial class AdminWindow : Window
     {
+        private Chart _statsChart;
+
         public AdminWindow()
         {
             InitializeComponent();
             this.SetResourceReference(Window.BackgroundProperty, "BackgroundBrush");
             this.SetResourceReference(Window.ForegroundProperty, "TextBrush");
+
+            InitChart();
             Loaded += (s, e) => Reload();
+        }
+
+        private void InitChart()
+        {
+            _statsChart = new Chart();
+
+            ChartArea area = new ChartArea("MainArea");
+            _statsChart.ChartAreas.Add(area);
+
+            Legend legend = new Legend("MainLegend");
+            _statsChart.Legends.Add(legend);
+
+            Series series = new Series("Выручка по категориям")
+            {
+                ChartType = SeriesChartType.Column,
+                IsValueShownAsLabel = true
+            };
+            _statsChart.Series.Add(series);
+
+            ChartHost.Child = _statsChart;
         }
 
         // ---------------- Загрузка всех таблиц ----------------
@@ -31,6 +56,12 @@ namespace RitualServices.Views
                 .AsNoTracking()
                 .Include("Clients").Include("Users")
                 .ToList();
+
+            // Загрузка менеджеров/пользователей с ролями
+            UsersGrid.ItemsSource = Core.Context.Users
+                .AsNoTracking()
+                .Include("Roles")
+                .ToList();
         }
 
         // ---------------- Универсальные кнопки ----------------
@@ -41,6 +72,7 @@ namespace RitualServices.Views
                 case 0: AddService(); break;
                 case 1: AddClient(); break;
                 case 2: AddOrder(); break;
+                case 3: AddUser(); break;
             }
             Reload();
         }
@@ -52,38 +84,52 @@ namespace RitualServices.Views
                 case 0 when ServicesGrid.SelectedItem is Services s: EditService(s); break;
                 case 1 when ClientsGrid.SelectedItem is Clients c: EditClient(c); break;
                 case 2 when OrdersGrid.SelectedItem is Orders o: EditOrder(o); break;
+                case 3 when UsersGrid.SelectedItem is Users u: EditUser(u); break;
             }
             Reload();
         }
 
         private void Delete_Click(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show("Вы точно хотите удалить эту запись?", "Confirmation",
-                    MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show("Вы точно хотите удалить эту запись?", "Подтверждение",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 
-            switch (Tabs.SelectedIndex)
+            try
             {
-                case 0 when ServicesGrid.SelectedItem is Services s:
-                    {
-                        var entity = Core.Context.Services.Find(s.Id);
-                        if (entity != null) Core.Context.Services.Remove(entity);
-                        break;
-                    }
-                case 1 when ClientsGrid.SelectedItem is Clients c:
-                    {
-                        var entity = Core.Context.Clients.Find(c.Id);
-                        if (entity != null) Core.Context.Clients.Remove(entity);
-                        break;
-                    }
-                case 2 when OrdersGrid.SelectedItem is Orders o:
-                    {
-                        var entity = Core.Context.Orders.Find(o.Id);
-                        if (entity != null) Core.Context.Orders.Remove(entity);
-                        break;
-                    }
+                switch (Tabs.SelectedIndex)
+                {
+                    case 0 when ServicesGrid.SelectedItem is Services s:
+                        {
+                            var entity = Core.Context.Services.Find(s.Id);
+                            if (entity != null) Core.Context.Services.Remove(entity);
+                            break;
+                        }
+                    case 1 when ClientsGrid.SelectedItem is Clients c:
+                        {
+                            var entity = Core.Context.Clients.Find(c.Id);
+                            if (entity != null) Core.Context.Clients.Remove(entity);
+                            break;
+                        }
+                    case 2 when OrdersGrid.SelectedItem is Orders o:
+                        {
+                            var entity = Core.Context.Orders.Find(o.Id);
+                            if (entity != null) Core.Context.Orders.Remove(entity);
+                            break;
+                        }
+                    case 3 when UsersGrid.SelectedItem is Users u:
+                        {
+                            var entity = Core.Context.Users.Find(u.Id);
+                            if (entity != null) Core.Context.Users.Remove(entity);
+                            break;
+                        }
+                }
+                Core.Context.SaveChanges();
+                Reload();
             }
-            Core.Context.SaveChanges();
-            Reload();
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка удаления: " + ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         private void AddService()
@@ -101,6 +147,7 @@ namespace RitualServices.Views
             });
             Core.Context.SaveChanges();
         }
+
         private void EditService(Services s)
         {
             var cats = Core.Context.Categories.AsNoTracking().ToList();
@@ -115,6 +162,7 @@ namespace RitualServices.Views
             entity.CategoryId = dialog.Result.CategoryId;
             Core.Context.SaveChanges();
         }
+
         private void AddClient()
         {
             var dialog = new ClientDialog();
@@ -143,6 +191,35 @@ namespace RitualServices.Views
             entity.Address = dialog.Result.Address;
             Core.Context.SaveChanges();
         }
+
+        private void AddUser()
+        {
+            var roles = Core.Context.Roles.AsNoTracking().ToList();
+            var dialog = new UserEditDialog(null, roles);
+            if (dialog.ShowDialog() != true) return;
+
+            Core.Context.Users.Add(dialog.Result);
+            Core.Context.SaveChanges();
+        }
+
+        private void EditUser(Users u)
+        {
+            var roles = Core.Context.Roles.AsNoTracking().ToList();
+            var dialog = new UserEditDialog(u, roles);
+            if (dialog.ShowDialog() != true) return;
+
+            var entity = Core.Context.Users.Find(u.Id);
+            if (entity == null) return;
+
+            entity.Login = dialog.Result.Login;
+            entity.FullName = dialog.Result.FullName;
+            entity.Email = dialog.Result.Email;
+            entity.Phone = dialog.Result.Phone;
+            entity.RoleId = dialog.Result.RoleId; // Сохранение выбранной роли
+
+            Core.Context.SaveChanges();
+        }
+
         private void AddOrder()
         {
             var clients = Core.Context.Clients.AsNoTracking().ToList();
@@ -161,7 +238,6 @@ namespace RitualServices.Views
                 TotalAmount = dialog.Result.TotalAmount
             };
 
-            // Переносим детали заказа из диалога
             foreach (var d in dialog.Result.OrderDetails)
             {
                 order.OrderDetails.Add(new OrderDetails
@@ -221,11 +297,11 @@ namespace RitualServices.Views
                 else if (kind == "docx") ExportService.ExportOrdersToDocx(orders, dlg.FileName);
                 else ExportService.ExportOrdersToPdf(orders, dlg.FileName);
 
-                MessageBox.Show("Экспорт завершен.");
+                MessageBox.Show("Экспорт завершен.", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ошибка экспорта: " + ex.Message);
+                MessageBox.Show("Ошибка экспорта: " + ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -234,7 +310,6 @@ namespace RitualServices.Views
         {
             StatsPanel.Children.Clear();
 
-            // Проверяем, есть ли вообще заказы
             var hasOrders = Core.Context.Orders.Any();
             var totalOrders = hasOrders ? Core.Context.Orders.Count() : 0;
             var totalRevenue = hasOrders ? Core.Context.Orders.Sum(o => o.TotalAmount) : 0m;
@@ -245,13 +320,11 @@ namespace RitualServices.Views
                 .Select(g => new { Key = g.Key, Count = g.Count() })
                 .ToList();
 
-            // Исправлено навигационное свойство в зависимости от вашей модели ( Service / Services, Category / Categories )
-            // Убедитесь, что здесь используется правильное имя связи из вашего класса OrderDetails
             var byCategory = Core.Context.OrderDetails
                 .AsNoTracking()
-                .Include("Services.Categories") // Проверьте: Service вместо Services и Category вместо Categories
+                .Include("Services.Categories")
                 .GroupBy(d => d.Services != null && d.Services.Categories != null ? d.Services.Categories.Name : "Без категории")
-                .Select(g => new { Name = g.Key, Total = g.Sum(x => x.Price * x.Quantity) })
+                .Select(g => new { Name = g.Key, Total = g.Sum(x => (decimal?)(x.Price * x.Quantity)) ?? 0m })
                 .ToList();
 
             StatsPanel.Children.Add(new TextBlock
@@ -287,7 +360,7 @@ namespace RitualServices.Views
 
             StatsPanel.Children.Add(new TextBlock
             {
-                Text = "Выручка по заказам:",
+                Text = "Выручка по категориям:",
                 FontWeight = FontWeights.Bold,
                 Margin = new Thickness(0, 12, 0, 4)
             });
@@ -301,7 +374,19 @@ namespace RitualServices.Views
             {
                 StatsPanel.Children.Add(new TextBlock { Text = "Нет данных по категориям" });
             }
+
+            if (_statsChart != null && _statsChart.Series.Count > 0)
+            {
+                Series series = _statsChart.Series[0];
+                series.Points.Clear();
+
+                foreach (var category in byCategory)
+                {
+                    series.Points.AddXY(category.Name, category.Total);
+                }
+            }
         }
+
         private void ChangePassword_Click(object sender, RoutedEventArgs e)
         {
             new ChangePasswordWindow().ShowDialog();
@@ -315,8 +400,8 @@ namespace RitualServices.Views
 
         private void Logout_Click(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show("Вы точно хотите выйти?", "Confirmation",
-                    MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+            if (MessageBox.Show("Вы точно хотите выйти?", "Подтверждение",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             {
                 SessionService.Logout();
                 new MainWindow().Show();

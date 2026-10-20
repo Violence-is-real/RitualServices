@@ -27,6 +27,7 @@ namespace RitualServices
         public string FullName { get; set; }
         public string Email { get; set; }
         public string Phone { get; set; }
+        public byte[] Photo { get; set; }
     
         public virtual ICollection<Orders> Orders { get; set; }
         public virtual Roles Roles { get; set; }

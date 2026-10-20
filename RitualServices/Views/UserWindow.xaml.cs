@@ -1,79 +1,141 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 using RitualServices.Models;
 
 namespace RitualServices.Views
 {
     public partial class UserWindow : Window
     {
-        // Локальный кеш всех услуг — фильтрация и сортировка идут в памяти.
-        private List<Services> _all = new List<Services>();
+        private List<Clients> _allClients = new List<Clients>();
 
         public UserWindow()
         {
             InitializeComponent();
             this.SetResourceReference(Window.BackgroundProperty, "BackgroundBrush");
             this.SetResourceReference(Window.ForegroundProperty, "TextBrush");
-            Loaded += (s, e) => LoadData();
+
+            LoadUsersData();
+            LoadClientsData();
         }
 
-        private void LoadData()
+        private void LoadUsersData()
         {
-            _all = Core.Context.Services
-                .AsNoTracking()
-                .Include("Categories")   // подгружаем категорию — иначе Name будет null
-                .ToList();
-
-            // Заполняем выпадающий список категорий
-            CategoryCombo.ItemsSource = new[] { "All" }
-                .Concat(_all.Select(s => s.Categories != null ? s.Categories.Name : "")
-                            .Distinct())
-                .ToList();
-            CategoryCombo.SelectedIndex = 0;
-
-            ApplyFilter();
-        }
-
-        private void Filter_Changed(object sender, RoutedEventArgs e)
-        {
-            ApplyFilter();
-        }
-
-        private void ApplyFilter()
-        {
-            if (_all == null) return;
-
-            IEnumerable<Services> result = _all;
-
-            // --- Поиск ---
-            var q = SearchBox != null ? SearchBox.Text.Trim() : null;
-            if (!string.IsNullOrWhiteSpace(q))
+            try
             {
-                result = result.Where(s =>
-                    s.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    (s.Description ?? "").IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0);
+                var currentUsers = Core.Context.Users
+                    .Include(u => u.Roles)
+                    .ToList();
+                ListUser.ItemsSource = currentUsers;
             }
-
-            // --- Фильтр по категории ---
-            if (CategoryCombo != null && CategoryCombo.SelectedItem is string cat && cat != "All")
+            catch (Exception ex)
             {
-                result = result.Where(s => s.Categories != null && s.Categories.Name == cat);
+                MessageBox.Show("Ошибка загрузки пользователей: " + ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
 
-            // --- Сортировка ---
-            if (SortCombo != null && SortCombo.SelectedIndex == 1)
-                result = result.OrderBy(s => s.Price);
-            else if (SortCombo != null && SortCombo.SelectedIndex == 2)
-                result = result.OrderByDescending(s => s.Price);
+        private void LoadClientsData()
+        {
+            try
+            {
+                // Загружаем список клиентов из таблицы Clients
+                _allClients = Core.Context.Clients
+                    .AsNoTracking()
+                    .ToList();
+                ClientsDataGrid.ItemsSource = _allClients;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка загрузки клиентов: " + ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void ClientSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (ClientsDataGrid == null || !IsInitialized) return;
+
+            string searchText = ClientSearchBox.Text.Trim().ToLower();
+            if (string.IsNullOrWhiteSpace(searchText))
+            {
+                ClientsDataGrid.ItemsSource = _allClients;
+            }
             else
-                result = result.OrderBy(s => s.Name);
-
-            // ✅ Безопасное присваивание (если таблица еще не загружена, ошибки не будет)
-            if (ServicesGrid != null)
             {
-                ServicesGrid.ItemsSource = result.ToList();
+                ClientsDataGrid.ItemsSource = _allClients.Where(c =>
+                    (c.FullName != null && c.FullName.ToLower().Contains(searchText)) ||
+                    (c.Phone != null && c.Phone.ToLower().Contains(searchText)) ||
+                    (c.Email != null && c.Email.ToLower().Contains(searchText))
+                ).ToList();
+            }
+        }
+
+        private void fioFilterTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            UpdateUsers();
+        }
+
+        private void sortComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            UpdateUsers();
+        }
+
+        private void onlyAdminCheckBox_Checked(object sender, RoutedEventArgs e)
+        {
+            UpdateUsers();
+        }
+
+        private void onlyAdminCheckBox_Unchecked(object sender, RoutedEventArgs e)
+        {
+            UpdateUsers();
+        }
+
+        private void clearFiltersButton_Click(object sender, RoutedEventArgs e)
+        {
+            fioFilterTextBox.Text = "";
+            sortComboBox.SelectedIndex = 0;
+            onlyAdminCheckBox.IsChecked = false;
+            UpdateUsers();
+        }
+
+        private void UpdateUsers()
+        {
+            if (!IsInitialized) return;
+
+            try
+            {
+                var currentUsers = Core.Context.Users
+                    .Include(u => u.Roles)
+                    .ToList();
+
+                if (!string.IsNullOrWhiteSpace(fioFilterTextBox.Text))
+                {
+                    currentUsers = currentUsers
+                        .Where(x => x.FullName != null && x.FullName.ToLower().Contains(fioFilterTextBox.Text.ToLower()))
+                        .ToList();
+                }
+
+                if (onlyAdminCheckBox.IsChecked == true)
+                {
+                    currentUsers = currentUsers
+                        .Where(x => x.Roles != null && x.Roles.Name == "Admin")
+                        .ToList();
+                }
+
+                if (sortComboBox.SelectedIndex == 0)
+                {
+                    ListUser.ItemsSource = currentUsers.OrderBy(x => x.FullName).ToList();
+                }
+                else
+                {
+                    ListUser.ItemsSource = currentUsers.OrderByDescending(x => x.FullName).ToList();
+                }
+            }
+            catch (Exception)
+            {
+                // Игнорирование или обработка ошибок фильтрации
             }
         }
 
@@ -90,8 +152,8 @@ namespace RitualServices.Views
 
         private void Logout_Click(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show("Вы точно хотите выйти?", "Confirmation",
-                    MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+            if (MessageBox.Show("Вы точно хотите выйти из учетной записи?", "Подтверждение выхода",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             {
                 SessionService.Logout();
                 new MainWindow().Show();
